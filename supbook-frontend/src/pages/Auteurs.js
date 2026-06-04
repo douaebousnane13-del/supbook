@@ -10,9 +10,13 @@ function Auteurs({ allerVers }) {
   const [afficherFormulaire, setAfficherFormulaire] = useState(false);
   const [succes, setSucces] = useState("");
   const [erreur, setErreur] = useState("");
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
 
   useEffect(() => {
     chargerAuteurs();
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   async function chargerAuteurs() {
@@ -20,29 +24,35 @@ function Auteurs({ allerVers }) {
     if (data.data) setAuteurs(data.data);
   }
 
+  function afficherSucces(msg) {
+    setSucces(msg);
+    setTimeout(() => setSucces(""), 3000);
+  }
+
+  function afficherErreur(msg) {
+    setErreur(msg);
+    setTimeout(() => setErreur(""), 3000);
+  }
+
   async function handleAjouterAuteur(e) {
     e.preventDefault();
-    setErreur("");
     const data = await ajouterAuteur(nom, prenom);
     if (data.data) {
-      setSucces("Auteur ajouté !");
+      afficherSucces("Auteur ajouté !");
       setNom("");
       setPrenom("");
       setAfficherFormulaire(false);
       chargerAuteurs();
-      setTimeout(() => setSucces(""), 3000);
     } else {
-      setErreur("Erreur lors de l'ajout de l'auteur");
-      setTimeout(() => setErreur(""), 3000);
+      afficherErreur("Erreur lors de l'ajout de l'auteur");
     }
   }
 
   async function handleSupprimerAuteur(documentId) {
     if (!window.confirm("Êtes-vous sûr de vouloir supprimer cet auteur ?")) return;
     await supprimerAuteur(documentId);
-    setSucces("Auteur supprimé !");
+    afficherSucces("Auteur supprimé !");
     chargerAuteurs();
-    setTimeout(() => setSucces(""), 3000);
   }
 
   const btnStyle = (primary) => ({
@@ -57,9 +67,27 @@ function Auteurs({ allerVers }) {
     color: primary ? "white" : "#374151",
   });
 
+  const inputStyle = {
+    width: "100%",
+    padding: "10px 14px",
+    border: "1px solid #d1d5db",
+    borderRadius: "8px",
+    fontSize: "14px",
+    fontFamily: SERIF,
+    boxSizing: "border-box",
+  };
+
+  const labelStyle = {
+    fontSize: "13px",
+    fontWeight: "700",
+    color: "#374151",
+    display: "block",
+    marginBottom: "6px",
+    fontFamily: SERIF,
+  };
+
   return (
     <div style={{ minHeight: "100vh", background: "#f9f6f2" }}>
-
       {succes && (
         <div style={{ position: "fixed", bottom: "24px", right: "24px", zIndex: 2000, background: "white", border: "1px solid #e5e7eb", borderLeft: "4px solid #1a1a2e", color: "#1a1a2e", padding: "14px 20px", borderRadius: "8px", fontSize: "14px", fontWeight: "700", fontFamily: SERIF, boxShadow: "0 4px 20px rgba(0,0,0,0.12)", minWidth: "220px" }}>
           {succes}
@@ -71,20 +99,27 @@ function Auteurs({ allerVers }) {
         </div>
       )}
 
-      <nav style={{ background: "#fff", borderBottom: "1px solid #e5e7eb", padding: "0 40px", height: "60px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <span style={{ fontSize: "22px", fontWeight: "800", color: "#1a1a2e", fontFamily: SERIF }}>SupBook</span>
-        <button onClick={() => allerVers("bibliotheque")} style={btnStyle(false)}>
-          Retour à la bibliothèque
-        </button>
+      <nav style={{ background: "#fff", borderBottom: "1px solid #e5e7eb" }}>
+        <div style={{ padding: isMobile ? "12px 16px" : "0 40px", height: isMobile ? "auto" : "60px", display: "flex", alignItems: "center", justifyContent: isMobile ? "center" : "space-between", paddingTop: isMobile ? "12px" : "0", paddingBottom: isMobile ? "12px" : "0" }}>
+          <span style={{ fontSize: "22px", fontWeight: "800", color: "#1a1a2e", fontFamily: SERIF }}>SupBook</span>
+          {!isMobile && (
+            <button onClick={() => allerVers("bibliotheque")} style={btnStyle(false)}>Retour à la bibliothèque</button>
+          )}
+        </div>
+        {isMobile && (
+          <div style={{ background: "#1a1a2e", display: "flex", justifyContent: "center", padding: "10px 16px" }}>
+            <button onClick={() => allerVers("bibliotheque")} style={{ ...btnStyle(false), color: "white", border: "none", background: "transparent" }}>← Retour à la bibliothèque</button>
+          </div>
+        )}
       </nav>
 
-      <div style={{ maxWidth: "1000px", margin: "0 auto", padding: "32px 24px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "28px", flexWrap: "wrap", gap: "12px" }}>
+      <div style={{ maxWidth: "1000px", margin: "0 auto", padding: isMobile ? "20px 16px" : "32px 24px" }}>
+        <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", justifyContent: "space-between", alignItems: "center", marginBottom: "28px", gap: "12px", textAlign: isMobile ? "center" : "left" }}>
           <div>
             <h2 style={{ fontSize: "28px", fontWeight: "800", color: "#1a1a2e", fontFamily: SERIF, marginBottom: "6px" }}>Auteurs</h2>
             <p style={{ fontFamily: SERIF, fontSize: "13px", color: "#9ca3af" }}>{auteurs.length} auteur{auteurs.length !== 1 ? "s" : ""}</p>
           </div>
-          <button onClick={() => setAfficherFormulaire(!afficherFormulaire)} style={{ ...btnStyle(true), padding: "10px 22px" }}>
+          <button onClick={() => setAfficherFormulaire(!afficherFormulaire)} style={{ ...btnStyle(true), padding: "10px 22px", width: isMobile ? "100%" : "auto" }}>
             {afficherFormulaire ? "Annuler" : "+ Ajouter un auteur"}
           </button>
         </div>
@@ -95,12 +130,12 @@ function Auteurs({ allerVers }) {
             <form onSubmit={handleAjouterAuteur}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "16px" }}>
                 <div>
-                  <label style={{ fontSize: "13px", fontWeight: "700", color: "#374151", display: "block", marginBottom: "6px", fontFamily: SERIF }}>Nom *</label>
-                  <input type="text" value={nom} onChange={(e) => setNom(e.target.value)} required style={{ width: "100%", padding: "10px 14px", border: "1px solid #d1d5db", borderRadius: "8px", fontSize: "14px", fontFamily: SERIF, boxSizing: "border-box" }} />
+                  <label style={labelStyle}>Nom *</label>
+                  <input type="text" value={nom} onChange={(e) => setNom(e.target.value)} required style={inputStyle} />
                 </div>
                 <div>
-                  <label style={{ fontSize: "13px", fontWeight: "700", color: "#374151", display: "block", marginBottom: "6px", fontFamily: SERIF }}>Prénom</label>
-                  <input type="text" value={prenom} onChange={(e) => setPrenom(e.target.value)} style={{ width: "100%", padding: "10px 14px", border: "1px solid #d1d5db", borderRadius: "8px", fontSize: "14px", fontFamily: SERIF, boxSizing: "border-box" }} />
+                  <label style={labelStyle}>Prénom</label>
+                  <input type="text" value={prenom} onChange={(e) => setPrenom(e.target.value)} style={inputStyle} />
                 </div>
               </div>
               <button type="submit" style={{ ...btnStyle(true), marginTop: "20px", padding: "11px 28px" }}>
@@ -111,14 +146,15 @@ function Auteurs({ allerVers }) {
         )}
 
         {auteurs.length === 0 && (
-          <div style={{ textAlign: "center", padding: "60px", background: "white", borderRadius: "12px", border: "1px solid #e5e7eb" }}>
+          <div style={{ textAlign: "center", padding: "60px" }}>
             <p style={{ color: "#6b7280", fontSize: "15px", fontFamily: SERIF }}>Aucun auteur pour l'instant</p>
           </div>
         )}
 
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: "16px" }}>
           {auteurs.map((auteur) => (
-            <div key={auteur.id}
+            <div
+              key={auteur.id}
               style={{ background: "white", borderRadius: "10px", padding: "20px", border: "1px solid #e5e7eb", boxShadow: "0 1px 4px rgba(0,0,0,0.05)", display: "flex", justifyContent: "space-between", alignItems: "center", transition: "box-shadow 0.2s" }}
               onMouseEnter={(e) => e.currentTarget.style.boxShadow = "0 4px 16px rgba(0,0,0,0.10)"}
               onMouseLeave={(e) => e.currentTarget.style.boxShadow = "0 1px 4px rgba(0,0,0,0.05)"}

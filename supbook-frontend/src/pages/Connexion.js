@@ -27,8 +27,8 @@ function Connexion({ allerVers }) {
   }
 
   return (
-    <div style={{ minHeight: "100vh", background: "#f9f6f2", display: "flex", alignItems: "center", justifyContent: "center" }}>
-      <div style={{ background: "white", padding: "48px", borderRadius: "12px", border: "1px solid #e5e7eb", boxShadow: "0 2px 12px rgba(0,0,0,0.06)", width: "100%", maxWidth: "420px" }}>
+   <div style={{ minHeight: "100vh", background: "#f9f6f2", display: "flex", alignItems: "center", justifyContent: "center", padding: window.innerWidth < 768 ? "16px" : "0" }}>
+    <div style={{ background: "white", padding: window.innerWidth < 768 ? "28px 20px" : "48px", borderRadius: "12px", border: "1px solid #e5e7eb", boxShadow: "0 2px 12px rgba(0,0,0,0.06)", width: "100%", maxWidth: "420px" }}>
         
         <h1 style={{ fontFamily: "'Playfair Display', serif", fontSize: "28px", fontWeight: "800", color: "#1a1a2e", marginBottom: "8px", textAlign: "center" }}>SupBook</h1>
         <p style={{ color: "#6b7280", fontSize: "14px", textAlign: "center", marginBottom: "32px" }}>Connectez-vous à votre bibliothèque</p>

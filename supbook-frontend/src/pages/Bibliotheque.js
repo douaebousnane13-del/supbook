@@ -32,7 +32,7 @@ function Bibliotheque({ allerVers }) {
   const [auteurs, setAuteurs] = useState([]);
   const [collections, setCollections] = useState([]);
   const [auteurSelectionne, setAuteurSelectionne] = useState("");
-  const [collectionSelectionnee, setCollectionSelectionnee] = useState("");
+ const [collectionsSelectionnees, setCollectionsSelectionnees] = useState([]);
 
   useEffect(() => {
     chargerLivres();
@@ -65,7 +65,7 @@ function Bibliotheque({ allerVers }) {
       note: note ? parseInt(note) : null,
       avis,
       auteur: auteurSelectionne ? auteurSelectionne : null,
-      collections: collectionSelectionnee ? [collectionSelectionnee] : [],
+     collections: collectionsSelectionnees,
     };
     const data = await ajouterLivre(nouveauLivre);
     if (data.data) {
@@ -73,7 +73,7 @@ function Bibliotheque({ allerVers }) {
       setAfficherFormulaire(false);
       setTitre(""); setDescription(""); setCouverture("");
       setStatut("a_lire"); setNote(""); setAvis("");
-      setAuteurSelectionne(""); setCollectionSelectionnee("");
+     setAuteurSelectionne(""); setCollectionsSelectionnees([]);
       chargerLivres();
       setTimeout(() => setSucces(""), 3000);
     } else {
@@ -214,7 +214,7 @@ function Bibliotheque({ allerVers }) {
   return (
     <div style={{ minHeight: "100vh", background: "#f9f6f2" }}>
 
-      {/* TOAST NOTIFICATIONS */}
+      
       {succes && (
         <div style={{ position: "fixed", bottom: "24px", right: "24px", zIndex: 2000, background: "white", border: "1px solid #e5e7eb", borderLeft: "4px solid #1a1a2e", color: "#1a1a2e", padding: "14px 20px", borderRadius: "8px", fontSize: "14px", fontWeight: "700", fontFamily: SERIF, boxShadow: "0 4px 20px rgba(0,0,0,0.12)", minWidth: "220px" }}>
           {succes}
@@ -226,7 +226,7 @@ function Bibliotheque({ allerVers }) {
         </div>
       )}
 
-      {/* MODAL AJOUTER UN LIVRE */}
+      
       {afficherFormulaire && (
         <div
           onClick={(e) => { if (e.target === e.currentTarget) setAfficherFormulaire(false); }}
@@ -281,13 +281,15 @@ function Bibliotheque({ allerVers }) {
                   </select>
                 </div>
                 <div>
-                  <label style={labelStyle}>Collection</label>
-                  <select value={collectionSelectionnee} onChange={(e) => setCollectionSelectionnee(e.target.value)} style={inputStyle}>
-                    <option value="">-- Choisir une collection --</option>
-                    {collections.map((c) => (
-                      <option key={c.id} value={c.documentId}>{c.nom}</option>
-                    ))}
-                  </select>
+              <label style={labelStyle}>Collections</label>
+<div style={{ display: "flex", flexDirection: "column", gap: "8px", marginTop: "6px", maxHeight: "120px", overflowY: "auto", border: "1px solid #d1d5db", borderRadius: "8px", padding: "10px" }}>
+  {collections.map((c) => (
+  <label key={c.id} style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "8px", fontSize: "13px", fontFamily: SERIF, fontWeight: "400", cursor: "pointer", padding: "4px 0" }}>
+  <input type="checkbox" style={{ width: "16px", height: "16px", flexShrink: 0, cursor: "pointer" }} checked={collectionsSelectionnees.includes(c.documentId)} onChange={(e) => { const updated = e.target.checked ? [...collectionsSelectionnees, c.documentId] : collectionsSelectionnees.filter(id => id !== c.documentId); setCollectionsSelectionnees(updated); }} />
+  <span>{c.nom}</span>
+</label>
+  ))}
+</div>
                 </div>
               </div>
               <div style={{ display: "flex", gap: "10px" }}>
@@ -303,7 +305,7 @@ function Bibliotheque({ allerVers }) {
         </div>
       )}
 
-      {/* MODAL MODIFIER UN LIVRE */}
+     
       {livreEnEdition && (
         <div
           onClick={(e) => { if (e.target === e.currentTarget) setLivreEnEdition(null); }}
@@ -374,7 +376,7 @@ function Bibliotheque({ allerVers }) {
         </div>
       )}
 
-      {/* NAVBAR */}
+      
       <nav style={{ background: "#fff", borderBottom: "1px solid #e5e7eb", padding: "0 40px", height: "60px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <span style={{ fontSize: "22px", fontWeight: "800", color: "#1a1a2e", fontFamily: SERIF, letterSpacing: "0.5px" }}>SupBook</span>
         <div style={{ display: "flex", gap: "8px" }}>
@@ -403,7 +405,7 @@ function Bibliotheque({ allerVers }) {
 
         <div style={{ display: "flex", gap: "28px", alignItems: "flex-start" }}>
 
-          {/* Filtres gauche */}
+        
           <div style={{ width: "190px", flexShrink: 0, background: "white", borderRadius: "10px", border: "1px solid #e5e7eb", padding: "20px" }}>
             <input
               type="text"
@@ -470,7 +472,7 @@ function Bibliotheque({ allerVers }) {
             </div>
           </div>
 
-          {/* Livres droite */}
+          
           <div style={{ flex: 1 }}>
             {chargement && (
               <div style={{ textAlign: "center", padding: "80px", color: "#9ca3af", fontSize: "15px", fontFamily: SERIF }}>

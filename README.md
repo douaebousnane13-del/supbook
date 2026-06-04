@@ -1,4 +1,4 @@
-# SupBook 📚
+# SupBook 
 
 Application de gestion de bibliothèque personnelle inspirée de Goodreads. Permet à un utilisateur de gérer, organiser et suivre sa collection de livres numériques ou physiques.
 
@@ -9,11 +9,15 @@ Application de gestion de bibliothèque personnelle inspirée de Goodreads. Perm
 ```
 User (Strapi built-in)
   │
-  └──< Livre (1-N)
-         │
-         ├──> Auteur (N-1)
-         │
-         └──< Collection (N-N)
+  ├──< Livre (1-N)
+  │      │
+  │      ├──> Auteur (N-1)
+  │      │
+  │      └──< Collection (N-N)
+  │
+  ├──< Auteur (1-N)
+  │
+  └──< Collection (1-N)
 ```
 
 ### Modèles
@@ -32,10 +36,11 @@ User (Strapi built-in)
 **Auteur**
 - `nom` (string) — obligatoire
 - `prenom` (string)
+- `users_permissions_user` → relation Many-to-One avec User
 
 **Collection**
 - `nom` (string) — obligatoire
-
+- `users_permissions_user` → relation Many-to-One avec User
 ---
 
 ## Structure du projet
@@ -185,7 +190,7 @@ DATABASE_FILENAME=.tmp/data.db
 | Technologie | Rôle | Justification |
 |-------------|------|---------------|
 | **React 18** | Frontend | Composants réutilisables, gestion d'état simple avec useState/useEffect |
-| **Strapi v4** | Backend / API REST | CMS headless, API REST générée automatiquement, gestion des rôles intégrée |
+| **Strapi v5** | Backend / API REST | CMS headless, API REST générée automatiquement, gestion des rôles intégrée |
 | **SQLite** | Base de données | Légère, sans configuration serveur, idéale pour le développement local |
 | **CSS inline (React)** | Styling | Pas de dépendances supplémentaires, styles scopés par composant |
 | **Playfair Display** | Typographie | Police serif élégante qui rappelle l'univers des livres et bibliothèques |

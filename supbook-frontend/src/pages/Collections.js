@@ -3,15 +3,22 @@ import { getCollections, ajouterCollection, supprimerCollection } from "../servi
 
 const SERIF = "'Playfair Display', serif";
 
+const COULEURS = ["#dbeafe", "#dcfce7", "#fef9c3", "#fce7f3", "#ede9fe", "#ffedd5"];
+const COULEURS_TEXTE = ["#1d4ed8", "#15803d", "#a16207", "#be185d", "#7c3aed", "#c2410c"];
+
 function Collections({ allerVers }) {
   const [collections, setCollections] = useState([]);
   const [nom, setNom] = useState("");
   const [afficherFormulaire, setAfficherFormulaire] = useState(false);
   const [succes, setSucces] = useState("");
   const [erreur, setErreur] = useState("");
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
 
   useEffect(() => {
     chargerCollections();
+    const handleResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   async function chargerCollections() {
@@ -19,28 +26,34 @@ function Collections({ allerVers }) {
     if (data.data) setCollections(data.data);
   }
 
+  function afficherSucces(msg) {
+    setSucces(msg);
+    setTimeout(() => setSucces(""), 3000);
+  }
+
+  function afficherErreur(msg) {
+    setErreur(msg);
+    setTimeout(() => setErreur(""), 3000);
+  }
+
   async function handleAjouterCollection(e) {
     e.preventDefault();
-    setErreur("");
     const data = await ajouterCollection(nom);
     if (data.data) {
-      setSucces("Collection créée !");
+      afficherSucces("Collection créée !");
       setNom("");
       setAfficherFormulaire(false);
       chargerCollections();
-      setTimeout(() => setSucces(""), 3000);
     } else {
-      setErreur("Erreur lors de la création");
-      setTimeout(() => setErreur(""), 3000);
+      afficherErreur("Erreur lors de la création");
     }
   }
 
   async function handleSupprimerCollection(documentId) {
     if (!window.confirm("Êtes-vous sûr de vouloir supprimer cette collection ?")) return;
     await supprimerCollection(documentId);
-    setSucces("Collection supprimée !");
+    afficherSucces("Collection supprimée !");
     chargerCollections();
-    setTimeout(() => setSucces(""), 3000);
   }
 
   const btnStyle = (primary) => ({
@@ -55,12 +68,8 @@ function Collections({ allerVers }) {
     color: primary ? "white" : "#374151",
   });
 
-  const COULEURS = ["#dbeafe", "#dcfce7", "#fef9c3", "#fce7f3", "#ede9fe", "#ffedd5"];
-  const COULEURS_TEXTE = ["#1d4ed8", "#15803d", "#a16207", "#be185d", "#7c3aed", "#c2410c"];
-
   return (
     <div style={{ minHeight: "100vh", background: "#f9f6f2" }}>
-
       {succes && (
         <div style={{ position: "fixed", bottom: "24px", right: "24px", zIndex: 2000, background: "white", border: "1px solid #e5e7eb", borderLeft: "4px solid #1a1a2e", color: "#1a1a2e", padding: "14px 20px", borderRadius: "8px", fontSize: "14px", fontWeight: "700", fontFamily: SERIF, boxShadow: "0 4px 20px rgba(0,0,0,0.12)", minWidth: "220px" }}>
           {succes}
@@ -72,20 +81,27 @@ function Collections({ allerVers }) {
         </div>
       )}
 
-      <nav style={{ background: "#fff", borderBottom: "1px solid #e5e7eb", padding: "0 40px", height: "60px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <span style={{ fontSize: "22px", fontWeight: "800", color: "#1a1a2e", fontFamily: SERIF }}>SupBook</span>
-        <button onClick={() => allerVers("bibliotheque")} style={btnStyle(false)}>
-          Retour à la bibliothèque
-        </button>
+      <nav style={{ background: "#fff", borderBottom: "1px solid #e5e7eb" }}>
+        <div style={{ padding: isMobile ? "12px 16px" : "0 40px", height: isMobile ? "auto" : "60px", display: "flex", alignItems: "center", justifyContent: isMobile ? "center" : "space-between", paddingTop: isMobile ? "12px" : "0", paddingBottom: isMobile ? "12px" : "0" }}>
+          <span style={{ fontSize: "22px", fontWeight: "800", color: "#1a1a2e", fontFamily: SERIF }}>SupBook</span>
+          {!isMobile && (
+            <button onClick={() => allerVers("bibliotheque")} style={btnStyle(false)}>Retour à la bibliothèque</button>
+          )}
+        </div>
+        {isMobile && (
+          <div style={{ background: "#1a1a2e", display: "flex", justifyContent: "center", padding: "10px 16px" }}>
+            <button onClick={() => allerVers("bibliotheque")} style={{ ...btnStyle(false), color: "white", border: "none", background: "transparent" }}>← Retour à la bibliothèque</button>
+          </div>
+        )}
       </nav>
 
-      <div style={{ maxWidth: "1000px", margin: "0 auto", padding: "32px 24px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "28px", flexWrap: "wrap", gap: "12px" }}>
+      <div style={{ maxWidth: "1000px", margin: "0 auto", padding: isMobile ? "20px 16px" : "32px 24px" }}>
+        <div style={{ display: "flex", flexDirection: isMobile ? "column" : "row", justifyContent: "space-between", alignItems: "center", marginBottom: "28px", gap: "12px", textAlign: isMobile ? "center" : "left" }}>
           <div>
             <h2 style={{ fontSize: "28px", fontWeight: "800", color: "#1a1a2e", fontFamily: SERIF, marginBottom: "6px" }}>Collections</h2>
             <p style={{ fontFamily: SERIF, fontSize: "13px", color: "#9ca3af" }}>{collections.length} collection{collections.length !== 1 ? "s" : ""}</p>
           </div>
-          <button onClick={() => setAfficherFormulaire(!afficherFormulaire)} style={{ ...btnStyle(true), padding: "10px 22px" }}>
+          <button onClick={() => setAfficherFormulaire(!afficherFormulaire)} style={{ ...btnStyle(true), padding: "10px 22px", width: isMobile ? "100%" : "auto" }}>
             {afficherFormulaire ? "Annuler" : "+ Créer une collection"}
           </button>
         </div>
@@ -106,7 +122,7 @@ function Collections({ allerVers }) {
         )}
 
         {collections.length === 0 && (
-          <div style={{ textAlign: "center", padding: "60px", background: "white", borderRadius: "12px", border: "1px solid #e5e7eb" }}>
+          <div style={{ textAlign: "center", padding: "60px" }}>
             <p style={{ color: "#6b7280", fontSize: "15px", fontFamily: SERIF }}>Aucune collection pour l'instant</p>
           </div>
         )}
@@ -116,7 +132,8 @@ function Collections({ allerVers }) {
             const couleur = COULEURS[index % COULEURS.length];
             const couleurTexte = COULEURS_TEXTE[index % COULEURS_TEXTE.length];
             return (
-              <div key={collection.id}
+              <div
+                key={collection.id}
                 style={{ background: "white", borderRadius: "10px", padding: "20px", border: "1px solid #e5e7eb", boxShadow: "0 1px 4px rgba(0,0,0,0.05)", display: "flex", justifyContent: "space-between", alignItems: "center", transition: "box-shadow 0.2s" }}
                 onMouseEnter={(e) => e.currentTarget.style.boxShadow = "0 4px 16px rgba(0,0,0,0.10)"}
                 onMouseLeave={(e) => e.currentTarget.style.boxShadow = "0 1px 4px rgba(0,0,0,0.05)"}
