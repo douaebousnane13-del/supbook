@@ -74,8 +74,8 @@ function Bibliotheque({ allerVers }) {
       setTitre(""); setDescription(""); setCouverture("");
       setStatut("a_lire"); setNote(""); setAvis("");
      setAuteurSelectionne(""); setCollectionsSelectionnees([]);
-      chargerLivres();
-      setTimeout(() => setSucces(""), 3000);
+     setTimeout(() => chargerLivres(), 800);
+setTimeout(() => setSucces(""), 3000);
     } else {
       setErreur("Erreur lors de l'ajout du livre");
       setTimeout(() => setErreur(""), 3000);

@@ -181,7 +181,7 @@ DATABASE_CLIENT=sqlite
 DATABASE_FILENAME=.tmp/data.db
 ```
 
-> ⚠️ Ne jamais commiter le fichier `.env` dans un dépôt public. Il est déjà dans `.gitignore`.
+> Ne jamais commiter le fichier `.env` dans un dépôt public. Il est déjà dans `.gitignore`.
 
 ---
 
